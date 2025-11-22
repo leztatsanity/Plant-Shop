@@ -1,0 +1,88 @@
+import React from "react";
+}
+
+
+function CartPage() {
+const dispatch = useDispatch();
+const { items, totalCount, totalPrice } = useCartSelectors();
+const navigate = useNavigate();
+
+
+return (
+<main className="max-w-6xl mx-auto p-6">
+<h2 className="text-2xl font-bold mb-4">Shopping Cart</h2>
+<div className="bg-white rounded shadow p-4">
+<div className="flex items-center justify-between mb-4">
+<div>Total items: <strong>{totalCount}</strong></div>
+<div>Total cost: <strong>₱{totalPrice.toLocaleString()}</strong></div>
+</div>
+
+
+{items.length === 0 ? (
+<div className="py-10 text-center">
+<p className="mb-4">Your cart is empty.</p>
+<button onClick={() => navigate('/products')} className="px-4 py-2 bg-green-600 text-white rounded">Continue Shopping</button>
+</div>
+) : (
+<div className="space-y-4">
+{items.map(({ product, qty }) => (
+<div key={product.id} className="flex items-center gap-4 border p-3 rounded">
+<img src={product.thumb} alt={product.name} className="w-20 h-20 object-cover rounded" />
+<div className="flex-1">
+<h4 className="font-semibold">{product.name}</h4>
+<div>Unit price: ₱{product.price.toLocaleString()}</div>
+<div className="mt-2 flex items-center gap-2">
+<button onClick={() => dispatch(decreaseQty(product.id))} className="px-2 py-1 border rounded">-</button>
+<div className="px-3 py-1 border rounded">{qty}</div>
+<button onClick={() => dispatch(increaseQty(product.id))} className="px-2 py-1 border rounded">+</button>
+<button onClick={() => dispatch(removeItem(product.id))} className="ml-4 px-3 py-1 border rounded text-red-600">Delete</button>
+</div>
+</div>
+<div className="text-right">
+<div className="font-semibold">₱{(product.price * qty).toLocaleString()}</div>
+</div>
+</div>
+))}
+
+
+<div className="flex justify-between items-center">
+<div className="flex gap-2">
+<button onClick={() => dispatch(clearCart())} className="px-4 py-2 border rounded">Clear Cart</button>
+<button onClick={() => alert('Coming Soon')} className="px-4 py-2 bg-green-600 text-white rounded">Checkout</button>
+</div>
+<button onClick={() => navigate('/products')} className="px-4 py-2 border rounded">Continue Shopping</button>
+</div>
+</div>
+)}
+</div>
+</main>
+);
+}
+
+
+/* ------------------------- App ------------------------- */
+export default function App() {
+return (
+<Provider store={store}>
+<Router>
+<div className="min-h-screen bg-gray-50">
+<Header />
+<Routes>
+<Route path="/" element={<LandingPage />} />
+<Route path="/products" element={<ProductsPage />} />
+<Route path="/cart" element={<CartPage />} />
+<Route path="*" element={<ProductsPage />} />
+</Routes>
+</div>
+</Router>
+</Provider>
+);
+}
+
+
+/* ------------------------- Mount (for preview/demo) ------------------------- */
+const rootEl = document.getElementById('root');
+if (rootEl) {
+const root = createRoot(rootEl);
+root.render(<App />);
+}
